@@ -1,0 +1,5 @@
+jd_text = """
+Looking for a Data Scientist with strong skills in Python,
+Machine Learning, SQL, and TensorFlow.
+Experience with data analysis and model deployment is required.
+"""
