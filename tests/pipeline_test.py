@@ -2,6 +2,8 @@ from app.core.parser import parse_resume
 from app.core.sections import detect_sections
 from app.core.keywords import match_keywords
 from app.core.scorer import calculate_ats_score
+from app.core.genai_adapter import generate_genai_feedback
+
 
 
 def run_ats_pipeline(resume_path: str, jd_path: str):
@@ -45,6 +47,29 @@ def run_ats_pipeline(resume_path: str, jd_path: str):
     print("Penalty Applied:", score["penalty_applied"])
 
     print("\n========== ATS PIPELINE END ==========\n")
+
+    # 6. GenAI-powered Feedback (Controlled)
+    genai_feedback = generate_genai_feedback(
+        analysis={
+            "job_role": "Data Scientist",
+            "ats_score": score["ats_score"],
+            "matched_keywords": keywords["matched_keywords"],
+            "missing_keywords": [
+                kw for kw in keywords["jd_keywords"]
+                if kw not in keywords["matched_keywords"]
+            ],
+            "sections_found": sections["sections_found"],
+            "missing_sections": sections["missing_sections"],
+            "project_count": resume["text"].lower().count("project")
+        },
+        jd_present=True
+    )
+
+    print("\nGENAI FEEDBACK (REAL)")
+    print(genai_feedback["raw_feedback"])
+
+   
+
 
 
 if __name__ == "__main__":
